@@ -435,12 +435,16 @@ int crypto_sign_ctx(unsigned char *sm, size_t *smlen,
                     const unsigned char *sk)
 {
     size_t siglen;
-    int rc = crypto_sign_signature_ctx(sm, &siglen, m, mlen,
-                                       ctx, ctxlen, sk);
+    int rc;
+
+    /* Move the message first: m may overlap sm, and signing writes R into
+       the signature before it hashes the message. */
+    memmove(sm + SPX_BYTES, m, mlen);
+    rc = crypto_sign_signature_ctx(sm, &siglen, sm + SPX_BYTES, mlen,
+                                   ctx, ctxlen, sk);
     if (rc) {
         return rc;
     }
-    memmove(sm + SPX_BYTES, m, mlen);
     *smlen = siglen + mlen;
 
     return 0;
