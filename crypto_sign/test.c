@@ -48,6 +48,26 @@ static int check_canary(const uint8_t *d) {
   return 0;
 }
 
+/* Sign with sm == m, open the result and compare it with the message.
+ * A caller may sign in place, and not every scheme supports it.
+ * sm holds MLEN + CRYPTO_BYTES bytes.
+ */
+static int sign_in_place(unsigned char *sm, const unsigned char *m,
+                         const unsigned char *sk, const unsigned char *pk)
+{
+    size_t mlen;
+    size_t smlen;
+
+    memcpy(sm, m, MLEN);
+    MUPQ_crypto_sign(sm, &smlen, sm, MLEN, sk);
+    if (MUPQ_crypto_sign_open(sm, &mlen, sm, smlen, pk)) {
+        return -1;
+    }
+    if (mlen != MLEN || memcmp(sm, m, MLEN)) {
+        return -1;
+    }
+    return 0;
+}
 
 static int test_sign(void)
 {
@@ -77,6 +97,10 @@ static int test_sign(void)
         if (MUPQ_crypto_sign_open(sm+8, &mlen, sm+8, smlen, pk+8))
         {
             hal_send_str("ERROR Signature did not verify correctly!\n");
+        }
+        else if (sign_in_place(sm+8, m+8, sk+8, pk+8))
+        {
+            hal_send_str("ERROR Signature signed in place (sm == m) did not verify correctly!\n");
         }
         else if(check_canary(pk) || check_canary(pk+sizeof(pk)-8) ||
             check_canary(sk) || check_canary(sk+sizeof(sk)-8) ||
