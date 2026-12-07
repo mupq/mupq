@@ -48,6 +48,9 @@ endif
 KEM_SCHEMES := $(filter-out $(EXCLUDED_SCHEMES),$(KEM_SCHEMES))
 SIGN_SCHEMES := $(filter-out $(EXCLUDED_SCHEMES),$(SIGN_SCHEMES))
 
+# SPHINCS+ (sphincs-*) is superseded by SLH-DSA (crypto_sign/slh-dsa-*) and not built.
+SIGN_SCHEMES := $(foreach s,$(SIGN_SCHEMES),$(if $(findstring /sphincs-,$(s)),,$(s)))
+
 else
 
 # If, however, the IMPLEMENTAION_PATH is defined, only the path it points to

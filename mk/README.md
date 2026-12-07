@@ -102,6 +102,9 @@ implementations within the search paths mentioned above. The `obj/.schemes.mk`
 is furthermore marked "phony", triggering `make` to re-generate it everytime it
 is called.
 
+SPHINCS+ (`sphincs-*`) is not built or tested: SLH-DSA (`crypto_sign/slh-dsa-*`)
+supersedes it. Both the scheme list above and the python scripts leave it out.
+
 This location mechanism will be skipped, if the `IMPLEMENTATION_PATH` variable
 is defined (all `make` invocations by the python benchmarking scripts will
 automatically include this variable). In this case, only the single
