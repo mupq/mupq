@@ -157,6 +157,9 @@ class PlatformSettings(object):
         try:
             for (parent, scheme_folder, namespace) in self.scheme_folders:
                 for scheme in os.listdir(scheme_folder):
+                    # SPHINCS+ is superseded by SLH-DSA (crypto_sign/slh-dsa-*).
+                    if scheme.startswith("sphincs-"):
+                        continue
                     scheme_path = os.path.join(scheme_folder, scheme)
                     if not os.path.isdir(scheme_path):
                         continue
