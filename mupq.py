@@ -126,7 +126,7 @@ class Implementation(object):
 
     def build_library(self):
         self.log.info("Building %s library", self)
-        self.run_make(self.get_library_path())
+        return self.run_make(self.get_library_path())
 
     def __str__(self):
         return f"{self.scheme} - {self.implementation}"
@@ -331,7 +331,9 @@ class SizeBenchmark(StackBenchmark):
 
     def run_test(self, implementation):
         self.log.info("Measuring %s", implementation)
-        implementation.build_library()
+        if implementation.build_library():
+            self.log.error("Building %s - %s failed", implementation, self.test_type)
+            return -1
         output = subprocess.check_output(
             self.platform_settings.size_executable + ' -t ' + implementation.get_library_path(),
             shell=True,
